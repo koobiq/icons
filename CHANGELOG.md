@@ -1,3 +1,23 @@
+## 12.6.0 (2026-11-30)
+
+### 🚀 Features
+
+- add text-strikethrough icons (#DS-5452) ([#172](https://github.com/koobiq/icons/pull/172))
+- add braces, equal, heading, equal-slash icons (#DS-5892) ([#173](https://github.com/koobiq/icons/pull/173))
+- **icons:** generate KbqIconNames constant and icon name types ([#170](https://github.com/koobiq/icons/pull/170))
+- **icons:** add Sass module with icon codes by name (#DS-3601) ([#174](https://github.com/koobiq/icons/pull/174))
+
+### 🩹 Fixes
+
+- **icons:** align import and export icon tags (#DS-5200) ([#176](https://github.com/koobiq/icons/pull/176))
+- **icons:** correct kbq-icons font metadata (#DS-5782) ([#175](https://github.com/koobiq/icons/pull/175))
+
+### ❤️ Thank You
+
+- Artem Belik @artembelik
+- Nikita Guryev
+- Roman Turov @rmnturov
+
 ## 12.5.0 (2026-10-30)
 
 ### 🚀 Features
