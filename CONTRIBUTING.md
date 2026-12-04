@@ -34,7 +34,7 @@ The package layout, the build pipeline and the Nx targets are described in [AGEN
     - To rename an icon, rename the component in Figma and its key in `mapping.json`, keeping the codepoint, and add `"<new name>": "<old name>"` to [`mapping-interop.json`](mapping-interop.json): the font and the React package keep the old name as a deprecated alias.
     - Run `yarn check-mapping`: it checks that every SVG file has an entry and every entry has a file and a valid codepoint that no other entry uses.
 
-    The illustrations of `@koobiq/visuals` are PNG files in `packages/visuals/light` and `packages/visuals/dark`. The build converts them to WebP.
+    The illustrations of `@koobiq/visuals` are PNG files in `packages/visuals/light` and `packages/visuals/dark`. The build converts them to WebP and writes `@koobiq/visuals/types` from those filenames.
 
     Do not edit by hand:
     - `packages/icons/svg/`: the next `yarn figma:sync` overwrites it;

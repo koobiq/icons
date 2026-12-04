@@ -42,6 +42,16 @@ Or in CSS:
 }
 ```
 
+### Types
+
+Names, sizes and the valid pairs are generated from the files:
+
+```ts
+import { isVisualPair, visualOf, type VisualName } from '@koobiq/visuals/types';
+```
+
+`visualOf` accepts only a size listed for that name. `isVisualPair` checks the same pair at runtime.
+
 ### Available sizes
 
 Each illustration is available in the following sizes: `192`, `256`. Retina (`@2x`) variants are included for all sizes.

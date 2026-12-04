@@ -52,7 +52,7 @@ packages/icons/svg/          ← source SVGs (populated by figma:sync)
   *:nx-release-publish       → npm publish from dist/packages/{name}/
 ```
 
-`@koobiq/visuals` is independent — no dependency on other packages.
+`@koobiq/visuals` is independent — no dependency on other packages. Its build copies the PNG files, converts them to WebP and generates `@koobiq/visuals/types` from the filenames.
 
 ## NX targets (per package)
 
