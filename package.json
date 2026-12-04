@@ -19,6 +19,7 @@
         "postinstall": "husky && patch-package",
         "clean": "yarn cache clean && nx reset && rimraf temp dist",
         "check-mapping": "node packages/icons/scripts/check-mapping.mjs",
+        "check-visuals": "node --test packages/visuals/scripts/generate-types.test.mjs",
         "-----DOCS-----": "---------------------------------------------------------------------------------",
         "generate:llms": "node packages/icons/scripts/generate-llms-txt.mjs",
         "-----GITHUB_RELEASE-----": "---------------------------------------------------------------------------------",

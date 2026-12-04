@@ -21,6 +21,10 @@
         "visuals"
     ],
     "exports": {
+        "./types": {
+            "types": "./types/index.d.ts",
+            "default": "./types/index.mjs"
+        },
         "./*": {
             "default": "./*"
         }
