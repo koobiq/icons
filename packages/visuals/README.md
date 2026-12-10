@@ -44,13 +44,13 @@ Or in CSS:
 
 ### Types
 
-Names, sizes and the valid pairs are generated from the files:
+File stems (name and size together) are generated from the files:
 
 ```ts
-import { isVisualPair, visualOf, type VisualName } from '@koobiq/visuals/types';
+import { kbqIsVisualName, type KbqVisualName } from '@koobiq/visuals/types';
 ```
 
-`visualOf` accepts only a size listed for that name. `isVisualPair` checks the same pair at runtime.
+`KbqVisualName` is a stem such as `empty_192`. `kbqIsVisualName` checks that stem at runtime.
 
 ### Available sizes
 

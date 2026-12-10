@@ -120,27 +120,23 @@ const assertSamePairs = (light, dark) => {
  * @param {Record<string, Record<string, { x1: boolean; x2: boolean }>>} pictures
  */
 const toCatalog = (pictures) => {
-    const names = Object.keys(pictures).sort((a, b) => a.localeCompare(b));
+    const stems = pairList(pictures);
     /** @type {number[]} */
     const sizes = [];
-    /** @type {Record<string, number[]>} */
-    const pairs = {};
+    /** @type {Record<string, number>} */
+    const sizeByName = {};
 
-    for (const name of names) {
-        const nameSizes = Object.keys(pictures[name] ?? {})
-            .map((size) => Number(size))
-            .sort((a, b) => a - b);
+    for (const stem of stems) {
+        const size = Number(stem.slice(stem.lastIndexOf('_') + 1));
 
-        pairs[name] = nameSizes;
+        sizeByName[stem] = size;
 
-        for (const size of nameSizes) {
-            if (!sizes.includes(size)) sizes.push(size);
-        }
+        if (!sizes.includes(size)) sizes.push(size);
     }
 
     sizes.sort((a, b) => a - b);
 
-    return { names, sizes, pairs };
+    return { stems, sizes, sizeByName };
 };
 
 /**
@@ -157,68 +153,54 @@ export const catalogFromFileNames = (lightFiles, darkFiles) => {
 };
 
 /**
- * @param {{ names: string[]; sizes: number[]; pairs: Record<string, number[]> }} catalog
+ * @param {{ stems: string[]; sizes: number[]; sizeByName: Record<string, number> }} catalog
  */
 export const renderDeclarations = (catalog) => {
-    const names = catalog.names.map((name) => `    ${quote(name)}`).join(',\n');
-    const catalogEntries = catalog.names
-        .map((name) => `    readonly ${quote(name)}: readonly [${catalog.pairs[name].join(', ')}];`)
+    const names = catalog.stems.map((name) => `    ${quote(name)}`).join(',\n');
+    const sizeByNameEntries = catalog.stems
+        .map((name) => `    readonly ${quote(name)}: ${catalog.sizeByName[name]};`)
         .join('\n');
 
     return `${HEADER}
-export declare const visualNames: readonly [
+export declare const kbqVisualNames: readonly [
 ${names}
 ];
 
-export type VisualName = (typeof visualNames)[number];
+export type KbqVisualName = (typeof kbqVisualNames)[number];
 
-export declare const visualSizes: readonly [${catalog.sizes.join(', ')}];
+export declare const kbqVisualSizes: readonly [${catalog.sizes.join(', ')}];
 
-export type VisualSize = (typeof visualSizes)[number];
+export type KbqVisualSize = (typeof kbqVisualSizes)[number];
 
-export declare const visualCatalog: {
-${catalogEntries}
+export declare const kbqVisualSizeByName: {
+${sizeByNameEntries}
 };
 
-export type VisualSizeOf<Name extends VisualName> = (typeof visualCatalog)[Name][number];
-
-export type VisualPair<Name extends VisualName = VisualName> = {
-    [N in Name]: { readonly name: N; readonly size: VisualSizeOf<N> };
-}[Name];
-
-export declare const isVisualPair: (name: string, size: number) => name is VisualName;
-
-export declare const visualOf: <Name extends VisualName>(name: Name, size: VisualSizeOf<Name>) => VisualPair<Name>;
+export declare const kbqIsVisualName: (name: string) => name is KbqVisualName;
 `;
 };
 
 /**
- * @param {{ names: string[]; sizes: number[]; pairs: Record<string, number[]> }} catalog
+ * @param {{ stems: string[]; sizes: number[]; sizeByName: Record<string, number> }} catalog
  */
 export const renderRuntime = (catalog) => {
-    const names = catalog.names.map((name) => `    ${quote(name)}`).join(',\n');
-    const catalogEntries = catalog.names
-        .map((name) => `    ${quote(name)}: [${catalog.pairs[name].join(', ')}]`)
+    const names = catalog.stems.map((name) => `    ${quote(name)}`).join(',\n');
+    const sizeByNameEntries = catalog.stems
+        .map((name) => `    ${quote(name)}: ${catalog.sizeByName[name]}`)
         .join(',\n');
 
     return `${HEADER}
-export const visualNames = [
+export const kbqVisualNames = [
 ${names}
 ];
 
-export const visualSizes = [${catalog.sizes.join(', ')}];
+export const kbqVisualSizes = [${catalog.sizes.join(', ')}];
 
-export const visualCatalog = {
-${catalogEntries}
+export const kbqVisualSizeByName = {
+${sizeByNameEntries}
 };
 
-export const isVisualPair = (name, size) => {
-    const sizes = Object.hasOwn(visualCatalog, name) ? visualCatalog[name] : undefined;
-
-    return !!sizes?.includes(size);
-};
-
-export const visualOf = (name, size) => ({ name, size });
+export const kbqIsVisualName = (name) => Object.hasOwn(kbqVisualSizeByName, name);
 `;
 };
 
@@ -231,7 +213,7 @@ const generate = async () => {
     await writeFile(join(distTypesDir, 'index.d.ts'), renderDeclarations(catalog), 'utf8');
     await writeFile(join(distTypesDir, 'index.mjs'), renderRuntime(catalog), 'utf8');
 
-    console.log(`Generated visual types (${catalog.names.length} names)`);
+    console.log(`Generated visual types (${catalog.stems.length} names)`);
 };
 
 const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;

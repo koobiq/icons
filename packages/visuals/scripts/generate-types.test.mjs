@@ -27,15 +27,16 @@ describe('@koobiq/visuals/types', () => {
         const darkFiles = await readdir(join(projectRoot, 'dark'));
         const catalog = catalogFromFileNames(lightFiles, darkFiles);
 
-        assert.deepEqual(catalog.pairs.empty, [192, 256]);
-        assert.ok(catalog.names.includes('empty'));
+        assert.equal(catalog.sizeByName['empty_192'], 192);
+        assert.equal(catalog.sizeByName['empty_256'], 256);
+        assert.ok(catalog.stems.includes('empty_192'));
         assert.deepEqual(catalog.sizes, [192, 256]);
 
         for (const fileName of lightFiles) {
             const match = /^(.+)_(\d+)(@2x)?\.png$/.exec(fileName);
 
             assert.ok(match, fileName);
-            assert.ok(catalog.pairs[match[1]].includes(Number(match[2])));
+            assert.ok(catalog.stems.includes(`${match[1]}_${match[2]}`));
         }
     });
 
@@ -66,7 +67,7 @@ describe('@koobiq/visuals/types', () => {
         );
     });
 
-    it('writes a runtime module that checks the pair', async () => {
+    it('writes a runtime module that checks the name', async () => {
         const catalog = catalogFromFileNames(
             files([
                 ['empty', 192],
@@ -84,16 +85,16 @@ describe('@koobiq/visuals/types', () => {
 
             const types = await import(pathToFileURL(join(dir, 'index.mjs')).href);
 
-            assert.equal(types.isVisualPair('empty', 192), true);
-            assert.equal(types.isVisualPair('empty', 256), false);
-            assert.equal(types.isVisualPair('missing', 192), false);
-            assert.deepEqual(types.visualOf('folder-plus', 256), { name: 'folder-plus', size: 256 });
+            assert.equal(types.kbqIsVisualName('empty_192'), true);
+            assert.equal(types.kbqIsVisualName('empty_256'), false);
+            assert.equal(types.kbqIsVisualName('missing'), false);
+            assert.equal(types.kbqVisualSizeByName['folder-plus_256'], 256);
         } finally {
             await rm(dir, { recursive: true, force: true });
         }
     });
 
-    it('declares the name, the size and the pair', () => {
+    it('declares the name and the size', () => {
         const catalog = catalogFromFileNames(
             files([
                 ['empty', 192],
@@ -106,10 +107,10 @@ describe('@koobiq/visuals/types', () => {
         );
         const declarations = renderDeclarations(catalog);
 
-        assert.match(declarations, /export type VisualName/);
-        assert.match(declarations, /export type VisualSizeOf/);
-        assert.match(declarations, /export declare const isVisualPair/);
-        assert.match(declarations, /export declare const visualOf/);
-        assert.match(declarations, /readonly 'empty': readonly \[192, 256\]/);
+        assert.match(declarations, /export type KbqVisualName/);
+        assert.match(declarations, /export type KbqVisualSize/);
+        assert.match(declarations, /export declare const kbqIsVisualName/);
+        assert.match(declarations, /readonly 'empty_192': 192/);
+        assert.match(declarations, /readonly 'empty_256': 256/);
     });
 });
