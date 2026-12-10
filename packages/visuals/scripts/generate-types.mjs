@@ -121,22 +121,14 @@ const assertSamePairs = (light, dark) => {
  */
 const toCatalog = (pictures) => {
     const stems = pairList(pictures);
-    /** @type {number[]} */
-    const sizes = [];
     /** @type {Record<string, number>} */
     const sizeByName = {};
 
     for (const stem of stems) {
-        const size = Number(stem.slice(stem.lastIndexOf('_') + 1));
-
-        sizeByName[stem] = size;
-
-        if (!sizes.includes(size)) sizes.push(size);
+        sizeByName[stem] = Number(stem.slice(stem.lastIndexOf('_') + 1));
     }
 
-    sizes.sort((a, b) => a - b);
-
-    return { stems, sizes, sizeByName };
+    return { stems, sizeByName };
 };
 
 /**
@@ -153,54 +145,34 @@ export const catalogFromFileNames = (lightFiles, darkFiles) => {
 };
 
 /**
- * @param {{ stems: string[]; sizes: number[]; sizeByName: Record<string, number> }} catalog
+ * @param {{ stems: string[]; sizeByName: Record<string, number> }} catalog
  */
 export const renderDeclarations = (catalog) => {
-    const names = catalog.stems.map((name) => `    ${quote(name)}`).join(',\n');
     const sizeByNameEntries = catalog.stems
         .map((name) => `    readonly ${quote(name)}: ${catalog.sizeByName[name]};`)
         .join('\n');
 
     return `${HEADER}
-export declare const kbqVisualNames: readonly [
-${names}
-];
-
-export type KbqVisualName = (typeof kbqVisualNames)[number];
-
-export declare const kbqVisualSizes: readonly [${catalog.sizes.join(', ')}];
-
-export type KbqVisualSize = (typeof kbqVisualSizes)[number];
-
 export declare const kbqVisualSizeByName: {
 ${sizeByNameEntries}
 };
 
-export declare const kbqIsVisualName: (name: string) => name is KbqVisualName;
+export type KbqVisualName = keyof typeof kbqVisualSizeByName;
 `;
 };
 
 /**
- * @param {{ stems: string[]; sizes: number[]; sizeByName: Record<string, number> }} catalog
+ * @param {{ stems: string[]; sizeByName: Record<string, number> }} catalog
  */
 export const renderRuntime = (catalog) => {
-    const names = catalog.stems.map((name) => `    ${quote(name)}`).join(',\n');
     const sizeByNameEntries = catalog.stems
         .map((name) => `    ${quote(name)}: ${catalog.sizeByName[name]}`)
         .join(',\n');
 
     return `${HEADER}
-export const kbqVisualNames = [
-${names}
-];
-
-export const kbqVisualSizes = [${catalog.sizes.join(', ')}];
-
 export const kbqVisualSizeByName = {
 ${sizeByNameEntries}
 };
-
-export const kbqIsVisualName = (name) => Object.hasOwn(kbqVisualSizeByName, name);
 `;
 };
 

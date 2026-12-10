@@ -30,7 +30,6 @@ describe('@koobiq/visuals/types', () => {
         assert.equal(catalog.sizeByName['empty_192'], 192);
         assert.equal(catalog.sizeByName['empty_256'], 256);
         assert.ok(catalog.stems.includes('empty_192'));
-        assert.deepEqual(catalog.sizes, [192, 256]);
 
         for (const fileName of lightFiles) {
             const match = /^(.+)_(\d+)(@2x)?\.png$/.exec(fileName);
@@ -85,9 +84,9 @@ describe('@koobiq/visuals/types', () => {
 
             const types = await import(pathToFileURL(join(dir, 'index.mjs')).href);
 
-            assert.equal(types.kbqIsVisualName('empty_192'), true);
-            assert.equal(types.kbqIsVisualName('empty_256'), false);
-            assert.equal(types.kbqIsVisualName('missing'), false);
+            assert.equal(Object.hasOwn(types.kbqVisualSizeByName, 'empty_192'), true);
+            assert.equal(Object.hasOwn(types.kbqVisualSizeByName, 'empty_256'), false);
+            assert.equal(Object.hasOwn(types.kbqVisualSizeByName, 'missing'), false);
             assert.equal(types.kbqVisualSizeByName['folder-plus_256'], 256);
         } finally {
             await rm(dir, { recursive: true, force: true });
@@ -107,10 +106,9 @@ describe('@koobiq/visuals/types', () => {
         );
         const declarations = renderDeclarations(catalog);
 
-        assert.match(declarations, /export type KbqVisualName/);
-        assert.match(declarations, /export type KbqVisualSize/);
-        assert.match(declarations, /export declare const kbqIsVisualName/);
+        assert.match(declarations, /export type KbqVisualName = keyof typeof kbqVisualSizeByName/);
         assert.match(declarations, /readonly 'empty_192': 192/);
         assert.match(declarations, /readonly 'empty_256': 256/);
+        assert.doesNotMatch(declarations, /kbqIsVisualName|kbqVisualNames|KbqVisualSize[^B]/);
     });
 });

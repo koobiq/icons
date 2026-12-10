@@ -47,10 +47,10 @@ Or in CSS:
 File stems (name and size together) are generated from the files:
 
 ```ts
-import { kbqIsVisualName, type KbqVisualName } from '@koobiq/visuals/types';
+import { kbqVisualSizeByName, type KbqVisualName } from '@koobiq/visuals/types';
 ```
 
-`KbqVisualName` is a stem such as `empty_192`. `kbqIsVisualName` checks that stem at runtime.
+`KbqVisualName` is a stem such as `empty_192`. `kbqVisualSizeByName` maps that stem to its size.
 
 ### Available sizes
 
