@@ -7,12 +7,21 @@
             "executor": "nx:run-commands",
             "options": {
                 "commands": [
+                    "node {projectRoot}/scripts/generate-types.mjs",
                     "npx tsx {projectRoot}/scripts/copy-meta-to-dist.ts",
                     "npx tsx {projectRoot}/scripts/convert.ts",
                     "npx tsx {projectRoot}/scripts/generate-preview.ts"
                 ],
                 "parallel": false,
                 "cwd": "{workspaceRoot}"
+            }
+        },
+        "lint": {
+            "executor": "@nx/eslint:lint",
+            "options": {
+                "eslintConfig": "{workspaceRoot}/.eslintrc.js",
+                "lintFilePatterns": ["{projectRoot}/**/*.{js,mjs}"],
+                "ignorePath": "{workspaceRoot}/.eslintignore"
             }
         },
         "nx-release-publish": {

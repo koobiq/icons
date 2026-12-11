@@ -42,6 +42,16 @@ Or in CSS:
 }
 ```
 
+### Types
+
+File stems (name and size together) are generated from the files:
+
+```ts
+import { kbqVisualSizeByName, type KbqVisualName } from '@koobiq/visuals/types';
+```
+
+`KbqVisualName` is a stem such as `empty_192`. `kbqVisualSizeByName` maps that stem to its size.
+
 ### Available sizes
 
 Each illustration is available in the following sizes: `192`, `256`. Retina (`@2x`) variants are included for all sizes.

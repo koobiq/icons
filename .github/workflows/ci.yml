@@ -35,3 +35,6 @@ jobs:
 
       - name: Check Mapping
         run: yarn run check-mapping
+
+      - name: Check visuals
+        run: yarn run check-visuals
