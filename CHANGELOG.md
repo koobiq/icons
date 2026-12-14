@@ -1,3 +1,13 @@
+## 12.7.0 (2026-12-14)
+
+### 🚀 Features
+
+- **visuals:** generate the name and size catalog (#DS-2750) ([#179](https://github.com/koobiq/icons/pull/179))
+
+### ❤️ Thank You
+
+- Nikita Guryev
+
 ## 12.6.0 (2026-11-30)
 
 ### 🚀 Features
