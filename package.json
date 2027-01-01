@@ -81,7 +81,7 @@
         "rimraf": "^5.0.10",
         "svg-sprite": "^2.0.4",
         "svgo": "^3.3.5",
-        "tsx": "^4.23.15",
+        "tsx": "^4.23.16",
         "typescript": "~5.5.4",
         "vite": "^7.3.8",
         "vite-tsconfig-paths": "^5.1.4"
